@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MaterialRadar"
+rootProject.name = "Squall"
 include(":app", ":shared", ":wear")

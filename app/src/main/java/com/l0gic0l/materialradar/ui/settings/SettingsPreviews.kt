@@ -374,7 +374,7 @@ internal fun AboutPreview() {
     PreviewCard {
         Column(Modifier.fillMaxWidth().heightIn(min = 170.dp).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             LivingMark(96.dp)
-            Text("Material Radar", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
+            Text("Squall", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
         }
     }
 }

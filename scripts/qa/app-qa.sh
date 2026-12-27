@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives Material Radar on a running emulator with adb, on real weather: finds places, reads the forecast,
+# Drives Squall on a running emulator with adb, on real weather: finds places, reads the forecast,
 # works the radar, sends a notification, puts both widgets on the home screen, and folds the phone if it folds.
 # Usage: app-qa.sh <apk> <output dir> <phone> [gadgetbridge.apk]. A pixel_6 goes through everything, a pixel_fold
 # is folded, and a pixel_2 with an old Android opens every page. With the APK of Gadgetbridge, the pixel_6 sends it the

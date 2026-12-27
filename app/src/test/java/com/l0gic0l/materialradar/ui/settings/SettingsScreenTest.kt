@@ -235,9 +235,9 @@ class SettingsScreenTest {
 
     @Test fun showsTheWayToTheAppForWatches() {
         show(first = "updates")
-        tap("Material Radar for Wear OS")
+        tap("Squall for Wear OS")
         val opened = shadowOf(ApplicationProvider.getApplicationContext<Application>()).nextStartedActivity
-        assertEquals("https://github.com/L0GIC0L/material-radar/releases/latest", opened?.dataString)
+        assertEquals("https://github.com/L0GIC0L/Squall/releases/latest", opened?.dataString)
     }
 
     @Test fun theWeatherGoesToTheWatchOnceItIsSwitchedOn() {
@@ -295,7 +295,7 @@ class SettingsScreenTest {
 
         files.registerInputStream(file, ByteArrayInputStream("{\"app\":\"another\"}".toByteArray()))
         tap("Restore")
-        compose.waitUntil(5000) { compose.onAllNodesWithText("That is not a Material Radar backup").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5000) { compose.onAllNodesWithText("That is not a Squall backup").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(Corners.EXTRA, prefs.corners)
     }
 

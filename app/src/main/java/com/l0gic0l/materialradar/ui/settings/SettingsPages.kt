@@ -345,7 +345,7 @@ internal fun settingsPages(p: UiPrefs, act: SettingsActions, units: Units, versi
                     for (g in gadgets) switch("Send to ${g.name}", "Your places and their weather after every update, for the watch or band it looks after", Icons.Rounded.Watch, g.id in p.gadgets) { copy(gadgets = if (it) this.gadgets + g.id else this.gadgets - g.id) }
                     if (gadgets.any { it.id in p.gadgets }) action("Send now", "Most watches show the first of your places", Icons.AutoMirrored.Rounded.Send, act.send)
                     if (gadgets.isEmpty()) action("Gadgetbridge", "Not on this phone. That free app looks after watches and bands of many makers, and can show them the weather from here.", Icons.Rounded.Watch) { act.browse("https://gadgetbridge.org") }
-                    action("Material Radar for Wear OS", "An app of its own for watches with Wear OS 3 or later. It has the radar as well, and needs no phone.", Icons.Rounded.Watch) { act.browse("https://github.com/L0GIC0L/material-radar/releases/latest") }
+                    action("Squall for Wear OS", "An app of its own for watches with Wear OS 3 or later. It has the radar as well, and needs no phone.", Icons.Rounded.Watch) { act.browse("https://github.com/L0GIC0L/Squall/releases/latest") }
                 },
                 group("Notifications") {
                     choice(
@@ -382,9 +382,9 @@ internal fun settingsPages(p: UiPrefs, act: SettingsActions, units: Units, versi
             "about", "About", "Version, privacy and where the weather comes from", Icons.Rounded.Info, 20f, { AboutPreview() },
             listOf(
                 group {
-                    info("Material Radar $version", "Weather and radar without ads, accounts or tracking.", Icons.Rounded.Radar)
+                    info("Squall $version", "Weather and radar without ads, accounts or tracking.", Icons.Rounded.Radar)
                     info("Privacy", "The app asks the services below for weather and map pictures, and nobody else for anything. They see the place, rounded to about a kilometer, and the part of the map on the screen. Everything else stays on the phone, unless you have the weather sent to a watch, and in its backup if it has one.", Icons.Rounded.Lock)
-                    action("Source code", "github.com/L0GIC0L/material-radar, under the GNU General Public License 3", Icons.Rounded.Code) { act.browse("https://github.com/L0GIC0L/material-radar") }
+                    action("Source code", "github.com/L0GIC0L/Squall, under the GNU General Public License 3", Icons.Rounded.Code) { act.browse("https://github.com/L0GIC0L/Squall") }
                 },
                 group("Weather and maps") { for (s in SOURCES) action(s.name, s.gives, Icons.Rounded.Public) { act.browse(s.url) } },
                 group("Built with") { for (s in LIBRARIES) action(s.name, s.gives, Icons.Rounded.Code) { act.browse(s.url) } },

@@ -2,13 +2,13 @@ Categories:
   - Internet
   - Weather
 License: GPL-3.0-only
-SourceCode: https://github.com/L0GIC0L/material-radar
-IssueTracker: https://github.com/L0GIC0L/material-radar/issues
+SourceCode: https://github.com/L0GIC0L/Squall
+IssueTracker: https://github.com/L0GIC0L/Squall/issues
 
-AutoName: Material Radar
+AutoName: Squall
 Summary: Weather and live radar for Wear OS
 Description: |-
-  Material Radar for watches with Wear OS 3 or later. It works by itself, without the phone.
+  Squall for watches with Wear OS 3 or later. It works by itself, without the phone.
 
   * The weather of your places under a living sky: 48 hours, two weeks, warnings and details.
   * The radar out to the round edge, with its loop along the rim. A finger moves the map, the crown zooms.
@@ -18,7 +18,7 @@ Description: |-
   No ads, no accounts, no tracking. The weather services see the place rounded to about a kilometer; everything else stays on the watch. The app is no replacement for emergency alerts: its warnings can come late, or not at all.
 
 RepoType: git
-Repo: https://github.com/L0GIC0L/material-radar.git
+Repo: https://github.com/L0GIC0L/Squall.git
 
 Builds:
   - versionName: 1.2.0

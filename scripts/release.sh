@@ -23,8 +23,8 @@ case ${1:-} in
     TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -n 1)
     mkdir -p "$OUT"
     for part in app wear; do
-      name=material-radar-$VERSION.apk
-      [ $part = wear ] && name=material-radar-wear-$VERSION.apk
+      name=squall-$VERSION.apk
+      [ $part = wear ] && name=squall-wear-$VERSION.apk
       # The password is the one of every debug key. What must stay secret is the file.
       "$TOOLS/apksigner" sign --ks "$KEY" --ks-pass pass:android --out "$OUT/$name" "$IN/$part-release-unsigned.apk" ||
         die "signing failed: is the secret RELEASE_KEY the whole text of the key?"
@@ -36,14 +36,14 @@ case ${1:-} in
     done
     cat "$NEWS" - >"$OUT/notes.md" <<END
 
-**To install on a phone** (Android 8.0 or later): download \`material-radar-$VERSION.apk\` below, open it, and allow the browser to install apps if Android asks. It installs over older versions and keeps places and settings.
+**To install on a phone** (Android 8.0 or later): download \`squall-$VERSION.apk\` below, open it, and allow the browser to install apps if Android asks. It installs over older versions and keeps places and settings.
 
 **To install on a watch** (Wear OS 3 or later): switch on ADB debugging and wireless debugging in the watch's developer options, choose "Pair new device" there, and on a computer in the same Wi-Fi run
 
 \`\`\`
 adb pair <address and port shown for pairing>
 adb connect <address and port under Wireless debugging>
-adb install material-radar-wear-$VERSION.apk
+adb install squall-wear-$VERSION.apk
 \`\`\`
 
 No ads, accounts or tracking. This app is no replacement for the emergency alerts of your phone: its warnings can come late, or not at all.

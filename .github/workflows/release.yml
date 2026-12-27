@@ -109,4 +109,4 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           version=$(scripts/release.sh version)
-          gh release create "v$version" out/*.apk --target "$GITHUB_SHA" --title "Material Radar $version" --notes-file out/notes.md --latest
+          gh release create "v$version" out/*.apk --target "$GITHUB_SHA" --title "Squall $version" --notes-file out/notes.md --latest

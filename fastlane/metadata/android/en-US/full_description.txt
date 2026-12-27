@@ -1,4 +1,4 @@
-Material Radar shows the weather of the next 14 days for as many places as you like, and a full radar map with storm warnings, lightning, wind and a loop you can wind back to any day since 2010. It wears the colors of your wallpaper and lays itself out for phones, foldables and tablets.
+Squall shows the weather of the next 14 days for as many places as you like, and a full radar map with storm warnings, lightning, wind and a loop you can wind back to any day since 2010. It wears the colors of your wallpaper and lays itself out for phones, foldables and tablets.
 
 <b>Weather</b>
 <ul>

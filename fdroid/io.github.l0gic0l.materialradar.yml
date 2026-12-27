@@ -2,13 +2,13 @@ Categories:
   - Internet
   - Weather
 License: GPL-3.0-only
-SourceCode: https://github.com/L0GIC0L/material-radar
-IssueTracker: https://github.com/L0GIC0L/material-radar/issues
+SourceCode: https://github.com/L0GIC0L/Squall
+IssueTracker: https://github.com/L0GIC0L/Squall/issues
 
-AutoName: Material Radar
+AutoName: Squall
 
 RepoType: git
-Repo: https://github.com/L0GIC0L/material-radar.git
+Repo: https://github.com/L0GIC0L/Squall.git
 
 Builds:
   - versionName: 1.2.0
