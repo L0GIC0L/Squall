@@ -8,7 +8,7 @@ HOME_REPO=$OWNER/material-radar
 TOKEN_SECRET=COPY_KEY
 # The same as CERT in release.sh.
 CERT=126dca49cc7c189ebe09f9d6667fc1c390b0a7f60f9685f5a8d46f7cf65f3819
-APPS=(material-news material-audiobook material-phonograph)
+APPS=(material-news material-audiobook material-phonograph Pepperjack)
 die() { echo "::error::$*"; exit 1; }
 
 [ -n "${RELEASE_KEY:-}" ] || die "The secret RELEASE_KEY is missing in $HOME_REPO. Nothing was copied."
