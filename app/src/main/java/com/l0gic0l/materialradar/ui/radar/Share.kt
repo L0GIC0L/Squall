@@ -80,7 +80,7 @@ internal object Postcard {
         val top = map.height + 27 * density
         c.drawText(fitted(title, big, map.width - 3 * margin - clock.measureText(time)), margin, top, big)
         c.drawText(time, map.width - margin - clock.measureText(time), top, clock)
-        val name = "Material Radar"
+        val name = "Squall"
         c.drawText(fitted(credit, small, map.width - 3 * margin - small.measureText(name)), margin, top + 20 * density, small)
         c.drawText(name, map.width - margin - small.measureText(name), top + 20 * density, small)
         return out

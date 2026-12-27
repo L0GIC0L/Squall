@@ -207,6 +207,7 @@ class Weather(
     private data class Backup(@EncodeDefault(EncodeDefault.Mode.ALWAYS) val app: String = "", val state: AppState) {
         constructor(state: AppState) : this(APP, state)
 
+        // The app was called Material Radar when the first backups were made. They have to stay readable, so this name stays.
         companion object { const val APP = "material-radar" }
     }
 

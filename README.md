@@ -1,9 +1,10 @@
-# Material Radar
+# Squall
 
 Weather and live radar for Android in Material You, written in Kotlin with Jetpack Compose and Material 3
 Expressive. A forecast for the next 14 days, as many places as you like, and a full radar map with storm
 warnings, lightning, wind and a loop you can wind back to any day since 2010. It lays itself out for phones,
 foldables and tablets, and there is an app for watches with Wear OS. No ads, no accounts, no tracking, no keys.
+It used to be called Material Radar.
 
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="32%" alt="A drizzly night in Baton Rouge: 69 degrees under a dark sky, a tornado watch and the rain of the next hours">
@@ -20,10 +21,10 @@ foldables and tablets, and there is an app for watches with Wear OS. No ads, no 
   <img src="fastlane/metadata/android/en-US/images/sevenInchScreenshots/2.jpg" width="36.8%" alt="A half-folded phone standing like a laptop, with the map above the hinge and its tools below it">
 </p>
 
-**[Download the APKs](https://github.com/L0GIC0L/material-radar/releases/latest)**: `material-radar-(version).apk` for Android
-8.0 or later, `material-radar-wear-(version).apk` for watches with Wear OS 3 or later
+**[Download the APKs](https://github.com/L0GIC0L/Squall/releases/latest)**: `squall-(version).apk` for Android
+8.0 or later, `squall-wear-(version).apk` for watches with Wear OS 3 or later
 
-> Material Radar is no replacement for the emergency alerts of your phone. Its warnings can come late, or not at all.
+> Squall is no replacement for the emergency alerts of your phone. Its warnings can come late, or not at all.
 
 ## Weather
 

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Material Radar</string>
+    <string name="app_name">Squall</string>
 
     <string name="tile_weather">Weather</string>
     <string name="tile_weather_about">The weather now and in the next hours</string>

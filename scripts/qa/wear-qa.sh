@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Drives Material Radar for Wear OS on a running emulator with adb, on real weather: finds places, reads the forecast,
+# Drives Squall for Wear OS on a running emulator with adb, on real weather: finds places, reads the forecast,
 # works the radar with finger and crown, and puts the tiles beside the watch face and the complications on it.
 # Usage: wear-qa.sh <apk> <output dir> [watch]. Exits 1 if any step failed, or the app crashed or hung.
 set -u

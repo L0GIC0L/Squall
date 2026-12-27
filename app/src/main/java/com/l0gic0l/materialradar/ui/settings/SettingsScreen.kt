@@ -264,7 +264,7 @@ private fun SettingsFrame(app: PhoneModel, messages: SnackbarHostState, content:
             val before = app.weather.backup()
             when {
                 text == null -> messages.tell("Could not read that file")
-                !app.weather.restore(text) -> messages.tell("That is not a Material Radar backup")
+                !app.weather.restore(text) -> messages.tell("That is not a Squall backup")
                 else -> {
                     app.refresh()
                     if (messages.tell("Backup restored", "Undo")) app.weather.restore(before)
@@ -281,7 +281,7 @@ private fun SettingsFrame(app: PhoneModel, messages: SnackbarHostState, content:
     val actions = SettingsActions(
         change = app::prefs,
         reset = { asking = true },
-        backUp = { saveFile.launch("material-radar-${LocalDate.now()}.json") },
+        backUp = { saveFile.launch("squall-${LocalDate.now()}.json") },
         // Some file managers do not know a backup is JSON, so it asks for any file.
         restore = { openFile.launch(arrayOf("*/*")) },
         pick = { picking = it }, notify = notify, follow = follow,

@@ -42,12 +42,12 @@ jobs:
         run: |
           ./gradlew assembleRelease -PdebugSigned
           mkdir apk
-          cp app/build/outputs/apk/release/app-release.apk apk/material-radar.apk
-          cp wear/build/outputs/apk/release/wear-release.apk apk/material-radar-wear.apk
+          cp app/build/outputs/apk/release/app-release.apk apk/squall.apk
+          cp wear/build/outputs/apk/release/wear-release.apk apk/squall-wear.apk
 
       - uses: actions/upload-artifact@v6
         with:
-          name: material-radar-apk
+          name: squall-apk
           path: apk
 
       # What the screen tests saw, and why a test failed.

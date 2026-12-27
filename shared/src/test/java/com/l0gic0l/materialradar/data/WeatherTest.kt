@@ -209,6 +209,7 @@ class WeatherTest {
         val text = weather.backup()
         val other = weather(folder.newFolder())
         assertTrue(other.restore(text))
+        assertTrue("backups from before the app was called Squall", text.contains("\"material-radar\""))
         assertEquals(weather.state.value.places to 10, other.state.value.places to other.state.value.prefs.days)
         assertFalse(other.restore("not a backup"))
         assertFalse(other.restore("{\"a\":1}"))

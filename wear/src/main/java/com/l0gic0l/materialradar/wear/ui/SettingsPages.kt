@@ -89,7 +89,7 @@ internal fun AboutPage(app: AppModel) {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
     }
     ListPage {
-        title("Material Radar")
+        title("Squall")
         words("Version $version")
         note("Free software without ads or tracking. The services below only learn the places whose weather they are asked for.")
         fun list(name: String, all: List<Source>) {
@@ -98,6 +98,6 @@ internal fun AboutPage(app: AppModel) {
         }
         list("Weather and maps", SOURCES)
         list("Built with", LIBRARIES)
-        note("github.com/L0GIC0L/material-radar")
+        note("github.com/L0GIC0L/Squall")
     }
 }
