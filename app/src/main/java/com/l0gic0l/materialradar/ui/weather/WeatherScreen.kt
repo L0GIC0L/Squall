@@ -79,9 +79,12 @@ import com.l0gic0l.materialradar.data.CardId
 import com.l0gic0l.materialradar.data.Forecast
 import com.l0gic0l.materialradar.data.ModelRuns
 import com.l0gic0l.materialradar.data.Nws
+import com.l0gic0l.materialradar.data.Overlay
 import com.l0gic0l.materialradar.data.Place
 import com.l0gic0l.materialradar.data.Report
+import com.l0gic0l.materialradar.data.Spc
 import com.l0gic0l.materialradar.data.Status
+import com.l0gic0l.materialradar.data.StormDay
 import com.l0gic0l.materialradar.data.UiPrefs
 import com.l0gic0l.materialradar.data.Words
 import com.l0gic0l.materialradar.ui.AppModel
@@ -218,7 +221,8 @@ private fun Cards(
     val alerts = report?.alerts.orEmpty().filter { it.activeAt(now) }
     val units = LocalUnits.current
     val rain = remember(f, now, units) { f != null && Words.rainAhead(f, now, units) != null }
-    val cards = if (f == null) emptyList() else prefs.shownCards.filter { when (it) { CardId.RAIN -> rain; CardId.RADAR -> !beside; CardId.AIR -> report.air != null; else -> true } }
+    val storms = remember(report, now) { Spc.ahead(report?.storms.orEmpty(), now) }
+    val cards = if (f == null) emptyList() else prefs.shownCards.filter { when (it) { CardId.RAIN -> rain; CardId.STORMS -> Spc.worthShowing(storms); CardId.RADAR -> !beside; CardId.AIR -> report.air != null; else -> true } }
     val wide = wideCards(cards)
     LazyVerticalStaggeredGrid(
         StaggeredGridCells.Fixed(columns), modifier.testTag("cards"), grid, PaddingValues(MARGIN, if (hero == null) MARGIN else 0.dp, MARGIN, barRoom + 20.dp),
@@ -231,7 +235,7 @@ private fun Cards(
         if (alerts.isNotEmpty()) item("alerts", span = StaggeredGridItemSpan.FullLine) { AlertCards(alerts, now, f?.zoneId ?: app.zone, Modifier.arriving(0)) }
         cards.forEachIndexed { i, id ->
             item(id.name, id.name, if (id in wide) StaggeredGridItemSpan.FullLine else StaggeredGridItemSpan.SingleLane) {
-                Card(app, id, place, f!!, report, now, active, prefs, models, Modifier.arriving(i + 1), onRadar)
+                Card(app, id, place, f!!, report, storms, now, active, prefs, models, beside, Modifier.arriving(i + 1), onRadar)
             }
         }
         if (f != null) item("foot", span = StaggeredGridItemSpan.FullLine) { Foot(f, report, place.at, now) }
@@ -240,10 +244,15 @@ private fun Cards(
 
 @Composable
 private fun Card(
-    app: AppModel, id: CardId, place: Place, f: Forecast, report: Report, now: Instant, active: Boolean, prefs: UiPrefs, models: suspend () -> ModelRuns, modifier: Modifier, onRadar: () -> Unit,
+    app: AppModel, id: CardId, place: Place, f: Forecast, report: Report, storms: List<StormDay>, now: Instant, active: Boolean, prefs: UiPrefs, models: suspend () -> ModelRuns, beside: Boolean, modifier: Modifier, onRadar: () -> Unit,
 ) {
     when (id) {
         CardId.RAIN -> RainCard(f, now, modifier)
+        CardId.STORMS -> StormsCard(
+            storms, f.zoneId, now, modifier,
+            // Beside a map that has the outlook on it already, there is nothing left to open.
+            onMap = if (beside && Overlay.OUTLOOK in prefs.radar.overlays) null else ({ app.prefs { copy(radar = radar.copy(overlays = radar.overlays + Overlay.OUTLOOK)) }; onRadar() }),
+        )
         CardId.HOURLY -> HourlyCard(f, now, prefs.hours, prefs.metric, { m -> app.prefs { copy(metric = m) } }, modifier)
         CardId.DAILY -> DailyCard(f, now, prefs.days, modifier)
         CardId.RADAR -> RadarCard(place, f.zoneId, app::smallRadar, active, modifier, onRadar)

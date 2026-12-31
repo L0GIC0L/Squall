@@ -9,7 +9,10 @@ import com.l0gic0l.materialradar.core.Units
 import com.l0gic0l.materialradar.core.compass
 import com.l0gic0l.materialradar.data.Nws
 import com.l0gic0l.materialradar.data.Overlay
+import com.l0gic0l.materialradar.data.Spc
 import com.l0gic0l.materialradar.data.StateJson
+import com.l0gic0l.materialradar.data.StormDay
+import com.l0gic0l.materialradar.data.StormRisk
 import com.l0gic0l.materialradar.data.Web
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -130,7 +133,7 @@ object Overlays {
             Overlay.SITES -> Sites.all.map { Mark(Shape.POINT, listOf(listOf(it.at)), 0xFF4FC3F7.toInt(), it.name, "Radar station ${it.id}", label = it.id, icon = Sign.RADAR) }
             else -> if (past != null) emptyList() else when (overlay) {
                 Overlay.CELLS -> cells(ask("$IEM/geojson/nexrad_attr.geojson")).filter { words.now.epochSecond - it.time < 1800 && it.dbz >= 40 }.flatMap { storm(it, home, words) }
-                Overlay.OUTLOOK -> outlook(ask("https://www.spc.noaa.gov/products/outlook/day1otlk_cat.nolyr.geojson"), words)
+                Overlay.OUTLOOK -> outlook(ask(Spc.url(1)), words)
                 Overlay.FRONTS -> fronts(ask("https://www.wpc.ncep.noaa.gov/discussions/codsus_hr"), words)
                 Overlay.QUAKES -> quakes(ask("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson"), words)
                 Overlay.FIRES -> fires(ask("$FIRES/query?where=IncidentTypeCategory%3D%27WF%27&outFields=IncidentName,IncidentSize,PercentContained,POOState,IncidentTypeCategory,FireDiscoveryDateTime&f=geojson"), words)
@@ -261,18 +264,29 @@ object Overlays {
         Mark(Shape.POINT, listOf(listOf(f.point() ?: return@mapNotNull null)), SIGN_COLORS.getValue(sign).toInt(), listOfNotNull(kind?.name ?: sentence(type), size).joinToString(", "), says.joinToString("\n"), icon = sign, rank = 40 - sign.ordinal)
     }
 
-    private class Risk(val name: String, val says: String, val rank: Int)
-
-    private val RISKS = mapOf(
-        "TSTM" to Risk("General thunderstorms", "No severe storms expected", 0), "MRGL" to Risk("Marginal risk (1 of 5)", "Isolated severe storms possible", 1), "SLGT" to Risk("Slight risk (2 of 5)", "Scattered severe storms possible", 2),
-        "ENH" to Risk("Enhanced risk (3 of 5)", "Numerous severe storms possible", 3), "MDT" to Risk("Moderate risk (4 of 5)", "Widespread severe storms likely", 4), "HIGH" to Risk("High risk (5 of 5)", "Widespread severe storms expected", 5),
-    )
-
     fun outlook(text: String, words: Wording): List<Mark> = features(text).flatMap { f ->
-        val risk = RISKS[f.word("LABEL")] ?: return@flatMap emptyList()
+        val risk = StormRisk.of(f.word("LABEL")) ?: return@flatMap emptyList()
         val color = f.word("fill").removePrefix("#").toIntOrNull(16)?.or(0xFF shl 24) ?: return@flatMap emptyList()
-        f.areas().map { Mark(Shape.AREA, it, color, risk.name, listOfNotNull(risk.says, f.time("EXPIRE_ISO")?.let(words::until)).joinToString("\n"), fill = 0.22f, rank = risk.rank) }
+        f.areas().map { Mark(Shape.AREA, it, color, risk.title, listOfNotNull(risk.says, f.time("EXPIRE_ISO")?.let(words::until)).joinToString("\n"), fill = 0.22f, rank = risk.step) }
     }.sortedBy { it.rank }
+
+    /** What an outlook says about the place [at]; null when it does not even say which day it is for. */
+    fun stormDay(text: String, at: LatLon): StormDay? {
+        val all = features(text)
+        val until = all.firstNotNullOfOrNull { it.time("EXPIRE_ISO") } ?: return null
+        return StormDay(until.epochSecond, all.filter { f -> f.areas().any { inside(at, it) } }.mapNotNull { StormRisk.of(it.word("LABEL")) }.maxOrNull())
+    }
+
+    /** Whether [at] is within the outline and in none of the holes: a line from there to the east crosses the edges an odd number of times. */
+    private fun inside(at: LatLon, rings: List<List<LatLon>>): Boolean {
+        var odd = false
+        for (ring in rings) for (i in ring.indices) {
+            val a = ring[i]
+            val b = ring[(i + 1) % ring.size]
+            if ((a.lat > at.lat) != (b.lat > at.lat) && at.lon < a.lon + (at.lat - a.lat) / (b.lat - a.lat) * (b.lon - a.lon)) odd = !odd
+        }
+        return odd
+    }
 
     // ---- Fronts ------------------------------------------------------------------------------------------
 

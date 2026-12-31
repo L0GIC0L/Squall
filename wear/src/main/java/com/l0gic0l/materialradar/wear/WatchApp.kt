@@ -44,7 +44,7 @@ open class WatchApp : Application() {
 
     /** Watches have less room, and what they fetch often comes through the phone. */
     open val web: Web by lazy { Http(cacheDir, room = 48L shl 20) }
-    val weather by lazy { Weather(web, Store(filesDir, FIRST), scope, clock = ::clock) }
+    val weather by lazy { Weather(web, Store(filesDir, FIRST), scope, clock = ::clock, outlook = false) }
     val locator: Locator by lazy { PhoneLocator(this) }
 
     /** The picture on the radar tile. */

@@ -9,6 +9,8 @@ import kotlinx.coroutines.delay
 class FakeWeb : Web {
     val asked = ConcurrentLinkedQueue<String>()
     val down = mutableMapOf<String, IOException>()
+    /** The severe weather outlook by day, 1 to 3. */
+    val outlooks = mutableMapOf<Int, String>()
     var forecast = Fixtures.text("weather/forecast.json")
 
     override suspend fun bytes(url: String, maxAge: Int): ByteArray {
@@ -21,6 +23,7 @@ class FakeWeb : Web {
             "alerts/active" in url -> Fixtures.text("weather/alerts.json")
             "/points/" in url -> """{"properties":{"relativeLocation":{"properties":{"city":"Pittsburgh","state":"PA"}}}}"""
             "v1/forecast" in url -> forecast
+            "otlk_cat" in url -> outlooks.entries.firstOrNull { "day${it.key}" in url }?.value ?: throw WebError(404)
             else -> throw WebError(404)
         }.encodeToByteArray()
     }

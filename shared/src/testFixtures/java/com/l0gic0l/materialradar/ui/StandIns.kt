@@ -116,9 +116,13 @@ class StormWeb(private val rain: String? = null, private val now: () -> Long) : 
     val asked = mutableListOf<String>()
     val down get() = fake.down
 
+    /** The severe weather outlook by day, 1 to 3. Without it, there is none for Pittsburgh. */
+    val outlooks = mutableMapOf<Int, String>()
+
     override suspend fun bytes(url: String, maxAge: Int): ByteArray {
         synchronized(asked) { asked += url }
         if ("offline" in down || down.any { it in url }) return fake.bytes(url, maxAge)
+        outlooks.entries.firstOrNull { "day${it.key}otlk" in url }?.let { return it.value.encodeToByteArray() }
         val file = when {
             "sbw" in url -> "overlays/warnings.json"
             "spcwatch" in url -> "overlays/watches.json"
@@ -207,7 +211,7 @@ private val MODELS: String = run {
 }
 
 /** The recorded weather at [places], and the settings it is shown with. */
-fun weatherOf(folder: File, prefs: UiPrefs, web: Web, places: List<Place>, scope: CoroutineScope, clock: () -> Instant): Weather = Weather(web, Store(folder), scope, Dispatchers.Main.immediate, clock).apply {
+fun weatherOf(folder: File, prefs: UiPrefs, web: Web, places: List<Place>, scope: CoroutineScope, clock: () -> Instant): Weather = Weather(web, Store(folder), scope, Dispatchers.Main.immediate, clock = clock).apply {
     setPrefs { prefs }
     places.forEach(::addPlace)
     places.firstOrNull()?.let { select(it.id) }

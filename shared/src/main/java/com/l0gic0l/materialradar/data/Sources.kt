@@ -11,7 +11,7 @@ val SOURCES: List<Source> = listOf(
     Source("Iowa Environmental Mesonet", "The radar archive, the HRRR forecast radar, storm tracks, storm reports and bulletins. Iowa State University", "https://mesonet.agron.iastate.edu/"),
     Source("RainViewer", "Radar pictures of the rest of the world", "https://www.rainviewer.com/"),
     Source("NOAA nowCOAST", "Satellite pictures and lightning", "https://nowcoast.noaa.gov/"),
-    Source("Storm Prediction Center", "The storm outlook", "https://www.spc.noaa.gov/"),
+    Source("Storm Prediction Center", "The storm outlook and the storm risk of a place", "https://www.spc.noaa.gov/"),
     Source("Weather Prediction Center", "Fronts, highs and lows", "https://www.wpc.ncep.noaa.gov/"),
     Source("National Hurricane Center", "Hurricanes, their tracks and forecast cones", "https://www.nhc.noaa.gov/"),
     Source("Aviation Weather Center", "Temperatures at airports and warnings for pilots", "https://aviationweather.gov/"),

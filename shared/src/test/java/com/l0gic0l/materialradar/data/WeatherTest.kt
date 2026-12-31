@@ -5,6 +5,8 @@ import com.l0gic0l.materialradar.core.LatLon
 import com.l0gic0l.materialradar.ui.StandInLocator
 import java.io.File
 import java.io.IOException
+import java.time.Instant
+import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -48,6 +50,28 @@ class WeatherTest {
         assertEquals(listOf(pittsburgh), again.state.value.places)
         assertEquals("om1", again.state.value.selected)
         assertEquals(report, again.reports.value["om1"])
+    }
+
+    @Test fun theStormRiskOfTheNextDays() = runTest {
+        web.outlooks += mapOf(1 to Fixtures.outlook(null, "2026-12-24"), 2 to Fixtures.outlook("SLGT", "2026-12-25"), 3 to Fixtures.outlook("MRGL", "2026-12-26"))
+        val weather = weather()
+        weather.refresh(pittsburgh)
+        val days = weather.reports.value.getValue("om1").storms
+        assertEquals(listOf(null, StormRisk.SLIGHT, StormRisk.MARGINAL), days.map { it.risk })
+        assertEquals("2026-12-24", days[1].date(ZoneId.of("America/New_York")).toString())
+        assertTrue(Spc.worthShowing(days))
+        assertEquals("what is over is not shown", days.drop(2), Spc.ahead(days, Instant.parse("2026-12-25T13:00:00Z")))
+        // When the service is down, the last answer stays.
+        web.down["otlk_cat"] = IOException()
+        time = time.plusSeconds(2 * 3600)
+        weather.refresh(pittsburgh)
+        assertEquals(days, weather.reports.value.getValue("om1").storms)
+        assertNull(weather.status.value["om1"]?.problem)
+        // Nobody asks for places the outlook does not know, or on a watch.
+        web.asked.clear()
+        weather.refresh(berlin)
+        Weather(web, Store(folder.newFolder()), backgroundScope, StandardTestDispatcher(testScheduler), outlook = false) { time }.refresh(pittsburgh)
+        assertEquals(0, web.count("otlk_cat"))
     }
 
     @Test fun oneServiceDownDoesNotTakeTheOthersAlong() = runTest {

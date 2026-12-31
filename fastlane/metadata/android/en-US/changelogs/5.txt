@@ -1,0 +1,1 @@
+New card: Storm risk. When the Storm Prediction Center expects severe storms at your place today or on the next two days, the weather page says how likely they are and on which day, and shows today's outlook on the map. It is there for the 48 states next to each other, and only when there is something to tell.

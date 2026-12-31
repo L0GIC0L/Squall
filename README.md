@@ -33,6 +33,7 @@ It used to be called Material Radar.
 - Wind, humidity, dew point, pressure, visibility and UV; air quality; sunrise, sunset and the moon; what the day is good for.
 - Five forecast models to follow, and a chart of how far they agree.
 - Warnings of the National Weather Service, with what to do.
+- The risk of severe storms today and on the next two days, from the Storm Prediction Center, whenever there is one.
 - Hide the cards you do not need and put the others in the order you like.
 
 ## Radar

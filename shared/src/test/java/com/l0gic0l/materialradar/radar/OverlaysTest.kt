@@ -6,6 +6,8 @@ import com.l0gic0l.materialradar.core.Units
 import com.l0gic0l.materialradar.data.Nws
 import com.l0gic0l.materialradar.data.Overlay
 import com.l0gic0l.materialradar.data.StateJson
+import com.l0gic0l.materialradar.data.StormDay
+import com.l0gic0l.materialradar.data.StormRisk
 import com.l0gic0l.materialradar.data.Web
 import java.time.Instant
 import java.time.ZoneId
@@ -117,6 +119,24 @@ class OverlaysTest {
         assertEquals("Scattered severe storms possible\nUntil 7:00 AM", slight.text)
         assertEquals(0xFFFFE066.toInt(), slight.color)
         assertTrue("the worse risk is on top", m.map { it.rank } == m.map { it.rank }.sorted())
+    }
+
+    @Test fun whatTheOutlookSaysAboutAPlace() {
+        val text = read("outlook.json")
+        val until = Instant.parse("2026-12-23T12:00:00Z").epochSecond
+        fun risk(lat: Double, lon: Double) = Overlays.stormDay(text, LatLon(lat, lon))!!.risk
+        assertEquals("Baton Rouge", StormRisk.SLIGHT, risk(30.45, -91.15))
+        assertEquals("Memphis", StormRisk.MARGINAL, risk(35.15, -90.05))
+        assertEquals("St. Louis", StormRisk.THUNDER, risk(38.6, -90.2))
+        assertNull("Chicago", risk(41.9, -87.6))
+        assertEquals(StormDay(until, null), Overlays.stormDay(text, LatLon(47.6, -122.3)))
+        val box = Fixtures.outlook("ENH", "2026-12-24")
+        assertEquals(StormRisk.ENHANCED, Overlays.stormDay(box, LatLon(40.44, -80.0))!!.risk)
+        assertNull(Overlays.stormDay(box, LatLon(40.44, -85.0))!!.risk)
+        assertNull(Overlays.stormDay(box, LatLon(40.44, -75.0))!!.risk)
+        assertNull(Overlays.stormDay(box, LatLon(44.0, -80.0))!!.risk)
+        assertNull("in the hole", Overlays.stormDay(box.replace("]]]}", "]],[[-81,40],[-79,40],[-79,41],[-81,41],[-81,40]]]}"), LatLon(40.44, -80.0))!!.risk)
+        assertNull("nothing is said about any day", Overlays.stormDay("""{"features":[]}""", LatLon(40.44, -80.0)))
     }
 
     @Test fun fronts() {

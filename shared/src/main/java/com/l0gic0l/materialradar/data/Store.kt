@@ -63,6 +63,9 @@ data class Report(
     val alerts: List<Alert> = emptyList(),
     /** When the warnings were last asked for; 0 where nobody issues any we can read. */
     val alertsAt: Long = 0,
+    /** The severe weather outlook for the next days; empty where there is none. */
+    val storms: List<StormDay> = emptyList(),
+    val stormsAt: Long = 0,
     /** Which model [forecast] came from. */
     val model: ForecastModel = ForecastModel.BEST,
 )

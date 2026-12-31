@@ -29,6 +29,7 @@ import com.l0gic0l.materialradar.Fixtures
 import com.l0gic0l.materialradar.data.CardId
 import com.l0gic0l.materialradar.data.HourMetric
 import com.l0gic0l.materialradar.data.IconStyle
+import com.l0gic0l.materialradar.data.Overlay
 import com.l0gic0l.materialradar.data.Place
 import com.l0gic0l.materialradar.data.Problem
 import com.l0gic0l.materialradar.data.UiPrefs
@@ -259,5 +260,33 @@ class WeatherScreenTest {
         val app = show()
         app.ready()
         shot("large")
+    }
+
+    private val stormy = StormWeb { Fixtures.recorded.epochSecond }.apply { outlooks += mapOf(1 to Fixtures.outlook("MRGL", "2026-12-23"), 2 to Fixtures.outlook("ENH", "2026-12-24"), 3 to Fixtures.outlook(null, "2026-12-25")) }
+
+    @Test fun theStormRiskOpensTheMap() {
+        val app = show(UiPrefs(theme = ThemeMode.DARK, dynamicColor = false, hiddenCards = CardId.entries.toSet() - setOf(CardId.STORMS, CardId.DAILY)), web = stormy)
+        app.ready()
+        compose.onAllNodesWithTag("cards").onFirst().performScrollToNode(hasText("Show on the map"))
+        compose.onNodeWithText("Enhanced risk").assertIsDisplayed()
+        compose.onNodeWithText("Tomorrow: numerous severe storms possible").assertExists()
+        shot("storms_dark")
+        compose.onNodeWithText("Show on the map").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(home), opened)
+        assertTrue(Overlay.OUTLOOK in app.weather.state.value.prefs.radar.overlays)
+    }
+
+    @Test fun theStormRiskByDay() {
+        val app = show(UiPrefs(theme = ThemeMode.LIGHT, dynamicColor = false, hiddenCards = CardId.entries.toSet() - setOf(CardId.STORMS, CardId.DAILY)), web = stormy)
+        app.ready()
+        compose.onAllNodesWithTag("cards").onFirst().performScrollToNode(hasText("Show on the map"))
+        shot("storms_light")
+    }
+
+    @Test fun noStormRiskNoCard() {
+        val app = show(UiPrefs(theme = ThemeMode.DARK, dynamicColor = false, hiddenCards = CardId.entries.toSet() - setOf(CardId.STORMS, CardId.DAILY)))
+        app.ready()
+        compose.onNodeWithText("Storm risk").assertDoesNotExist()
     }
 }

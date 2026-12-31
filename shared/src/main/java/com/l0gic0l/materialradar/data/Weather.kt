@@ -1,6 +1,7 @@
 package com.l0gic0l.materialradar.data
 
 import com.l0gic0l.materialradar.core.LatLon
+import com.l0gic0l.materialradar.radar.Overlays
 import java.io.IOException
 import java.time.Instant
 import java.util.Locale
@@ -47,6 +48,8 @@ class Weather(
     private val store: Store,
     scope: CoroutineScope,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    /** Whether anything shows the severe weather outlook. */
+    private val outlook: Boolean = true,
     private val clock: () -> Instant = Instant::now,
 ) {
     private val _state = MutableStateFlow(store.load())
@@ -143,7 +146,8 @@ class Weather(
             val wantForecast = old?.model != model || due(old.forecast?.fetchedAt, maxOf(every, FORECAST_AGE))
             val wantAir = due(old?.airAt, AIR_AGE)
             val wantAlerts = Nws.covers(place.at) && due(old?.alertsAt, ALERTS_AGE)
-            if (!wantForecast && !wantAir && !wantAlerts) return
+            val wantStorms = outlook && Spc.covers(place.at) && due(old?.stormsAt, STORMS_AGE)
+            if (!wantForecast && !wantAir && !wantAlerts && !wantStorms) return
             _status.update { it + (place.id to Status(loading = true, it[place.id]?.problem)) }
             var problem: Problem? = null
             try {
@@ -151,11 +155,14 @@ class Weather(
                     val forecast = async { if (wantForecast) attempt({ problem = it }) { OpenMeteo.parseForecast(web.text(OpenMeteo.forecastUrl(place.at, model)), clock()) } else old?.forecast }
                     val air = async { if (wantAir) attempt { OpenMeteo.parseAir(web.text(OpenMeteo.airUrl(place.at))) } else null }
                     val alerts = async { if (wantAlerts) attempt { Nws.parseAlerts(web.text(Nws.alertsUrl(place.at))) } else null }
+                    val storms = async { if (wantStorms) attempt { storms(place.at) } else null }
                     val newAir = air.await()
                     val newAlerts = alerts.await()
+                    val newStorms = storms.await()
                     Report(
                         at = place.at, forecast = forecast.await() ?: old?.forecast, model = if (problem == null) model else old?.model ?: model, air = newAir ?: old?.air, airAt = if (newAir != null) t else old?.airAt ?: 0,
                         alerts = (newAlerts ?: old?.alerts.orEmpty()).filter { it.activeAt(clock()) }.sortedWith(Alert.WORST_FIRST), alertsAt = if (newAlerts != null) t else old?.alertsAt ?: 0,
+                        storms = newStorms ?: old?.storms.orEmpty(), stormsAt = if (newStorms != null) t else old?.stormsAt ?: 0,
                     )
                 }
                 // The place may have been removed, or the phone may have moved on, in the meantime.
@@ -182,6 +189,9 @@ class Weather(
         val id = at.coarse().let { "${it.lat},${it.lon}" }
         return known?.let { (city, state) -> Place(id, city, state, at) } ?: Place(id, at.label(), "", at)
     }
+
+    /** The files cover the whole country, so places share them. */
+    private suspend fun storms(at: LatLon): List<StormDay> = coroutineScope { (1..Spc.DAYS).map { day -> async { Overlays.stormDay(web.text(Spc.url(day), maxAge = STORMS_AGE / 2), at) } }.awaitAll().filterNotNull() }
 
     suspend fun models(place: Place): ModelRuns = OpenMeteo.parseModels(web.text(OpenMeteo.modelsUrl(place.at), maxAge = AIR_AGE))
 
@@ -228,6 +238,7 @@ class Weather(
         private const val FORECAST_AGE = 10 * 60
         private const val ALERTS_AGE = 3 * 60
         private const val AIR_AGE = 60 * 60
+        private const val STORMS_AGE = 60 * 60
         private const val FORCED = 60
 
         /** Meters over which the weather is taken to be the same. */

@@ -14,6 +14,12 @@ import java.util.Locale
 
 /** Answers recorded from the services on the evening of December 22, 2026, and forecasts made to order. */
 object Fixtures {
+    /** An outlook with [label] for a wide box around Pittsburgh, until 12:00 UTC on [end]; without a label it is quiet. */
+    fun outlook(label: String?, end: String): String {
+        val shape = if (label == null) """{"type":"GeometryCollection","geometries":[]}""" else """{"type":"Polygon","coordinates":[[[-84,37],[-76,37],[-76,43],[-84,43],[-84,37]]]}"""
+        return """{"type":"FeatureCollection","features":[{"type":"Feature","geometry":$shape,"properties":{"LABEL":"${label.orEmpty()}","EXPIRE_ISO":"${end}T12:00:00+00:00","fill":"#FFE066"}}]}"""
+    }
+
     fun text(name: String): String = bytes(name).decodeToString()
     fun bytes(name: String): ByteArray = checkNotNull(javaClass.classLoader!!.getResourceAsStream(name)) { name }.use { it.readBytes() }
 

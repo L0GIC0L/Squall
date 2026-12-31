@@ -22,7 +22,7 @@ val StateJson = Json {
 
 /** The cards of the weather page, in the order they start in. */
 enum class CardId(val label: String) {
-    RAIN("Rain in the next hours"), HOURLY("Hour by hour"), DAILY("Next days"), RADAR("Radar"), DETAILS("Wind, humidity and more"),
+    RAIN("Rain in the next hours"), STORMS("Storm risk"), HOURLY("Hour by hour"), DAILY("Next days"), RADAR("Radar"), DETAILS("Wind, humidity and more"),
     AIR("Air quality"), SUN("Sun and moon"), ACTIVITIES("Good for"), MODELS("Forecast models"),
 }
 
