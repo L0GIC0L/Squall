@@ -5,10 +5,10 @@ set -euo pipefail
 OWNER=L0GIC0L
 HOME_REPO=$OWNER/material-radar
 # The token was saved under this name.
-TOKEN_SECRET=COPY_KEY
+TOKEN_SECRET=SECRET_KEY
 # The same as CERT in release.sh.
 CERT=126dca49cc7c189ebe09f9d6667fc1c390b0a7f60f9685f5a8d46f7cf65f3819
-APPS=(Tritomite)
+APPS=(Maverick)
 die() { echo "::error::$*"; exit 1; }
 
 [ -n "${RELEASE_KEY:-}" ] || die "The secret RELEASE_KEY is missing in $HOME_REPO. Nothing was copied."
@@ -47,4 +47,4 @@ unset GH_TOKEN
 printf '{"credentials":["%s"]}' "$COPY_TOKEN" |
   curl -fsS -o /dev/null -X POST -H "Accept: application/vnd.github+json" --data-binary @- https://api.github.com/credentials/revoke ||
   echo "::warning::The token could not be revoked. It runs out by itself after a day."
-echo "::notice::Tritomite has the key. The token is gone."
+echo "::notice::Maverick has the key. The token is gone."
