@@ -45,7 +45,7 @@ class Notifier(private val context: Context) {
         if (!permitted) return
         val warning = n.channel == Channel.EXTREME || n.channel == Channel.WARNING
         val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-        val icon = when (n.channel) { Channel.EXTREME, Channel.WARNING -> R.drawable.ic_warning; Channel.RAIN -> R.drawable.ic_drop; Channel.BRIEFING -> R.drawable.ic_day }
+        val icon = when (n.channel) { Channel.EXTREME, Channel.WARNING, Channel.STORMS -> R.drawable.ic_warning; Channel.RAIN -> R.drawable.ic_drop; Channel.BRIEFING -> R.drawable.ic_day }
         // The notification follows the phone's theme, whatever the app's own is.
         val scheme = schemeOf(context, prefs.copy(theme = ThemeMode.SYSTEM), night)
         val b = NotificationCompat.Builder(context, n.channel.id)

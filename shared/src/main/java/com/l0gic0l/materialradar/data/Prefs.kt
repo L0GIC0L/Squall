@@ -100,6 +100,7 @@ data class UiPrefs(
     val followInBackground: Boolean = false,
     val alertLevel: AlertLevel = AlertLevel.OFF,
     val rainSoon: Boolean = false,
+    val stormRisk: Boolean = false,
     val briefing: Boolean = false,
     /** Minutes after midnight. */
     val briefingAt: Int = 7 * 60,

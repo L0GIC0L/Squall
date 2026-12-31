@@ -53,7 +53,7 @@ It used to be called Material Radar.
 ## In the background
 
 - Updates every 15 minutes to 6 hours, on any connection or on Wi-Fi only.
-- Notifications for weather warnings, for rain about to start and with the day in two sentences, each switched on by itself. Quiet hours let only extreme warnings ring.
+- Notifications for weather warnings, for rain about to start, for a risk of severe storms today or tomorrow and with the day in two sentences, each switched on by itself. Quiet hours let only extreme warnings ring.
 - Two widgets for the home screen in any size: the forecast under its sky, and the radar playing the last hour.
 
 ## On your watch

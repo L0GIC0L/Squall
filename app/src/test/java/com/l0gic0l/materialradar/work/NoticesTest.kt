@@ -10,6 +10,8 @@ import com.l0gic0l.materialradar.data.Nws
 import com.l0gic0l.materialradar.data.Place
 import com.l0gic0l.materialradar.data.Report
 import com.l0gic0l.materialradar.data.Severity
+import com.l0gic0l.materialradar.data.StormDay
+import com.l0gic0l.materialradar.data.StormRisk
 import com.l0gic0l.materialradar.data.UiPrefs
 import java.time.Duration
 import java.time.Instant
@@ -215,5 +217,38 @@ class NoticesTest {
         val due = look(UiPrefs(alertLevel = AlertLevel.ALL, rainSoon = true, briefing = true, briefingAt = 12 * 60), places = emptyList())
         assertTrue(due.notices.isEmpty())
         assertNull(due.notices.firstOrNull())
+    }
+
+    private fun outlook(prefs: UiPrefs, at: Instant, vararg risks: StormRisk?, forecast: Forecast? = null): Due {
+        // Each day ends at 12:00 UTC of the next.
+        val end = Fixtures.at(12).atZone(java.time.ZoneOffset.UTC).toLocalDate().plusDays(1).atTime(12, 0).toEpochSecond(java.time.ZoneOffset.UTC)
+        val report = Report(pittsburgh.at, forecast?.copy(fetchedAt = at.epochSecond - 60), storms = risks.mapIndexed { i, r -> StormDay(end + i * 86_400L, r) }, stormsAt = at.epochSecond)
+        return Notices.due(AppState(prefs, listOf(pittsburgh)), mapOf("pit" to report), sent, at.atZone(Fixtures.zone), Fixtures.us).also { sent = it.sent }
+    }
+
+    @Test fun stormRiskIsToldOnceAndAgainWhenItGrows() {
+        val prefs = UiPrefs(stormRisk = true)
+        val n = outlook(prefs, Fixtures.at(12), StormRisk.MARGINAL, StormRisk.SLIGHT, StormRisk.HIGH).notices.single()
+        assertEquals("Slight risk of severe storms tomorrow", n.title)
+        assertEquals("Pittsburgh: scattered severe storms possible", n.text)
+        assertEquals(Channel.STORMS, n.channel)
+        assertEquals(0, outlook(prefs, Fixtures.at(13), StormRisk.MARGINAL, StormRisk.SLIGHT).notices.size)
+        assertEquals(listOf("Slight risk of severe storms today", "Enhanced risk of severe storms tomorrow"), outlook(prefs, Fixtures.at(14), StormRisk.SLIGHT, StormRisk.ENHANCED).titles())
+        assertEquals("less is not told, but a risk that is gone takes its notice along", setOf(n.tag), outlook(prefs, Fixtures.at(15), StormRisk.SLIGHT, null).over)
+        assertEquals(0, outlook(prefs, Fixtures.at(16), StormRisk.SLIGHT, StormRisk.SLIGHT).notices.size)
+    }
+
+    @Test fun stormRiskWaitsForTheMorningAndForAskingForIt() {
+        assertEquals(0, outlook(UiPrefs(), Fixtures.at(12), StormRisk.HIGH).notices.size)
+        assertEquals(0, outlook(UiPrefs(stormRisk = true), Fixtures.at(23), null, StormRisk.HIGH).notices.size)
+        assertEquals(0, sent.storms.size)
+        assertEquals(1, outlook(UiPrefs(stormRisk = true, quiet = false), Fixtures.at(23), null, StormRisk.HIGH).notices.size)
+    }
+
+    @Test fun theBriefingNamesTheStormRisk() {
+        val f = Fixtures.forecast()
+        assertEquals("Mostly sunny with a high of 68°. Marginal risk of severe storms.", outlook(UiPrefs(briefing = true, briefingAt = 8 * 60), Fixtures.at(8), StormRisk.MARGINAL, StormRisk.HIGH, forecast = f).notices.single().text)
+        sent = Sent()
+        assertEquals("Mostly sunny with a high of 68°.", outlook(UiPrefs(briefing = true, briefingAt = 8 * 60), Fixtures.at(8), StormRisk.THUNDER, StormRisk.HIGH, forecast = f).notices.single().text)
     }
 }

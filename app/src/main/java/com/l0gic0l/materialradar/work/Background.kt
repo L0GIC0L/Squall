@@ -85,7 +85,7 @@ object Schedule {
     /** Minutes between two updates, or 0 for none. Notifications have to look often to come in time, and a [radar] on the home screen ages fast. */
     fun every(s: AppState, radar: Boolean = false): Int = when {
         s.pages.isEmpty() -> 0
-        radar || s.prefs.alertLevel != AlertLevel.OFF || s.prefs.rainSoon || s.prefs.briefing -> OFTEN
+        radar || s.prefs.alertLevel != AlertLevel.OFF || s.prefs.rainSoon || s.prefs.stormRisk || s.prefs.briefing -> OFTEN
         else -> s.prefs.refreshMinutes
     }
 

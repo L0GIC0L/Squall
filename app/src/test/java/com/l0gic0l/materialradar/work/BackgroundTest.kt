@@ -178,7 +178,7 @@ class ScheduleTest {
         assertEquals("Nothing to look for", 0, Schedule.every(AppState()))
         assertEquals(0, Schedule.every(AppState(UiPrefs(refreshMinutes = 0), places)))
         // Notifications are worth something only if they come in time.
-        for (p in listOf(UiPrefs(alertLevel = AlertLevel.EXTREME), UiPrefs(rainSoon = true), UiPrefs(briefing = true))) {
+        for (p in listOf(UiPrefs(alertLevel = AlertLevel.EXTREME), UiPrefs(rainSoon = true), UiPrefs(stormRisk = true), UiPrefs(briefing = true))) {
             assertEquals(15, Schedule.every(AppState(p.copy(refreshMinutes = 360), places)))
             assertEquals(15, Schedule.every(AppState(p.copy(refreshMinutes = 0), places)))
         }

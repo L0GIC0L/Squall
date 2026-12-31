@@ -15,6 +15,9 @@ enum class StormRisk(val code: String, val label: String, val says: String) {
     val step: Int get() = ordinal
     val title: String get() = if (this == THUNDER) label else "$label ($step of 5)"
 
+    /** For a sentence: "Slight risk of severe storms". */
+    val ofStorms: String get() = "$label of severe storms"
+
     companion object { fun of(code: String) = entries.firstOrNull { it.code == code } }
 }
 
