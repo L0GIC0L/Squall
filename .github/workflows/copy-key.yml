@@ -3,7 +3,7 @@ name: Copy the signing key
 # Runs once, from this branch, and is never merged. See scripts/copy-key.sh.
 on:
   push:
-    branches: [claude/project-thread-hbjnpm]
+    branches: [claude/project-thread-hifhee]
 
 permissions:
   contents: read
