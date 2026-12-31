@@ -11,6 +11,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -72,6 +73,18 @@ class WeatherTest {
         weather.refresh(berlin)
         Weather(web, Store(folder.newFolder()), backgroundScope, StandardTestDispatcher(testScheduler), outlook = false) { time }.refresh(pittsburgh)
         assertEquals(0, web.count("otlk_cat"))
+    }
+
+    @Test fun aSlowOutlookDoesNotHoldUpTheForecast() = runTest {
+        web.outlooks += (1..3).associateWith { Fixtures.outlook("SLGT", "2026-12-2${3 + it}") }
+        val weather = weather()
+        backgroundScope.launch { weather.refresh(pittsburgh) }
+        advanceTimeBy(150)
+        assertNotNull(weather.reports.value.getValue("om1").forecast)
+        assertFalse(weather.status.value.getValue("om1").loading)
+        assertTrue(weather.reports.value.getValue("om1").storms.isEmpty())
+        advanceTimeBy(150)
+        assertEquals(3, weather.reports.value.getValue("om1").storms.size)
     }
 
     @Test fun oneServiceDownDoesNotTakeTheOthersAlong() = runTest {

@@ -147,33 +147,38 @@ class Weather(
             val wantAir = due(old?.airAt, AIR_AGE)
             val wantAlerts = Nws.covers(place.at) && due(old?.alertsAt, ALERTS_AGE)
             val wantStorms = outlook && Spc.covers(place.at) && due(old?.stormsAt, STORMS_AGE)
-            if (!wantForecast && !wantAir && !wantAlerts && !wantStorms) return
-            _status.update { it + (place.id to Status(loading = true, it[place.id]?.problem)) }
-            var problem: Problem? = null
-            try {
-                val report = coroutineScope {
-                    val forecast = async { if (wantForecast) attempt({ problem = it }) { OpenMeteo.parseForecast(web.text(OpenMeteo.forecastUrl(place.at, model)), clock()) } else old?.forecast }
-                    val air = async { if (wantAir) attempt { OpenMeteo.parseAir(web.text(OpenMeteo.airUrl(place.at))) } else null }
-                    val alerts = async { if (wantAlerts) attempt { Nws.parseAlerts(web.text(Nws.alertsUrl(place.at))) } else null }
-                    val storms = async { if (wantStorms) attempt { storms(place.at) } else null }
-                    val newAir = air.await()
-                    val newAlerts = alerts.await()
-                    val newStorms = storms.await()
-                    Report(
-                        at = place.at, forecast = forecast.await() ?: old?.forecast, model = if (problem == null) model else old?.model ?: model, air = newAir ?: old?.air, airAt = if (newAir != null) t else old?.airAt ?: 0,
-                        alerts = (newAlerts ?: old?.alerts.orEmpty()).filter { it.activeAt(clock()) }.sortedWith(Alert.WORST_FIRST), alertsAt = if (newAlerts != null) t else old?.alertsAt ?: 0,
-                        storms = newStorms ?: old?.storms.orEmpty(), stormsAt = if (newStorms != null) t else old?.stormsAt ?: 0,
-                    )
+            if (wantForecast || wantAir || wantAlerts) {
+                _status.update { it + (place.id to Status(loading = true, it[place.id]?.problem)) }
+                var problem: Problem? = null
+                try {
+                    val report = coroutineScope {
+                        val forecast = async { if (wantForecast) attempt({ problem = it }) { OpenMeteo.parseForecast(web.text(OpenMeteo.forecastUrl(place.at, model)), clock()) } else old?.forecast }
+                        val air = async { if (wantAir) attempt { OpenMeteo.parseAir(web.text(OpenMeteo.airUrl(place.at))) } else null }
+                        val alerts = async { if (wantAlerts) attempt { Nws.parseAlerts(web.text(Nws.alertsUrl(place.at))) } else null }
+                        val newAir = air.await()
+                        val newAlerts = alerts.await()
+                        Report(
+                            at = place.at, forecast = forecast.await() ?: old?.forecast, model = if (problem == null) model else old?.model ?: model, air = newAir ?: old?.air, airAt = if (newAir != null) t else old?.airAt ?: 0,
+                            alerts = (newAlerts ?: old?.alerts.orEmpty()).filter { it.activeAt(clock()) }.sortedWith(Alert.WORST_FIRST), alertsAt = if (newAlerts != null) t else old?.alertsAt ?: 0,
+                            storms = old?.storms.orEmpty(), stormsAt = old?.stormsAt ?: 0,
+                        )
+                    }
+                    // The place may have been removed, or the phone may have moved on, in the meantime.
+                    val still = _state.value.pages.firstOrNull { it.id == place.id }
+                    if (if (still != null) still.at.distanceTo(place.at) <= SAME_AREA else !saved) {
+                        _reports.update { it + (place.id to report) }
+                        withContext(io) { runCatching { store.save(place.id, report) } }
+                    }
+                } finally {
+                    if (problem != null) misses.merge(place.id, 1, Int::plus)
+                    _status.update { it + (place.id to Status(problem = problem)) }
                 }
-                // The place may have been removed, or the phone may have moved on, in the meantime.
-                val still = _state.value.pages.firstOrNull { it.id == place.id }
-                if (if (still != null) still.at.distanceTo(place.at) <= SAME_AREA else !saved) {
-                    _reports.update { it + (place.id to report) }
-                    withContext(io) { runCatching { store.save(place.id, report) } }
-                }
-            } finally {
-                if (problem != null) misses.merge(place.id, 1, Int::plus)
-                _status.update { it + (place.id to Status(problem = problem)) }
+            }
+            // The outlook comes last, so that a slow answer does not hold up the forecast.
+            if (wantStorms) attempt { storms(place.at) }?.let { days ->
+                val report = _reports.value[place.id]?.takeIf { it.at.distanceTo(place.at) <= SAME_AREA }?.copy(storms = days, stormsAt = t) ?: return
+                _reports.update { if (place.id in it) it + (place.id to report) else it }
+                withContext(io) { runCatching { store.save(place.id, report) } }
             }
         }
     }

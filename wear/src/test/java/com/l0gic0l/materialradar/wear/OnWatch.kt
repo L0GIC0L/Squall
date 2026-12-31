@@ -77,7 +77,7 @@ abstract class OnWatch {
         web.down += down
         val clock = { time }
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        app = AppModel(web, weatherOf(folder.root, prefs, web, places, scope, clock), locator, scope, Dispatchers.Main.immediate, clock, Fixtures.zone)
+        app = AppModel(web, weatherOf(folder.root, prefs, web, places, scope, clock, outlook = false), locator, scope, Dispatchers.Main.immediate, clock, Fixtures.zone)
         opening.value = first
         compose.setContent { WatchShell(app, map, opening) }
         if (places.isNotEmpty() && down.isEmpty()) ready()

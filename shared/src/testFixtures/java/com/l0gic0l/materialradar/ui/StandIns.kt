@@ -211,7 +211,7 @@ private val MODELS: String = run {
 }
 
 /** The recorded weather at [places], and the settings it is shown with. */
-fun weatherOf(folder: File, prefs: UiPrefs, web: Web, places: List<Place>, scope: CoroutineScope, clock: () -> Instant): Weather = Weather(web, Store(folder), scope, Dispatchers.Main.immediate, clock = clock).apply {
+fun weatherOf(folder: File, prefs: UiPrefs, web: Web, places: List<Place>, scope: CoroutineScope, clock: () -> Instant, outlook: Boolean = true): Weather = Weather(web, Store(folder), scope, Dispatchers.Main.immediate, outlook, clock).apply {
     setPrefs { prefs }
     places.forEach(::addPlace)
     places.firstOrNull()?.let { select(it.id) }
