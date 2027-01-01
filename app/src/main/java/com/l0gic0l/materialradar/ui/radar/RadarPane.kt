@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.History
@@ -87,6 +88,7 @@ import com.l0gic0l.materialradar.core.LatLon
 import com.l0gic0l.materialradar.core.compass
 import com.l0gic0l.materialradar.data.Overlay
 import com.l0gic0l.materialradar.data.Place
+import com.l0gic0l.materialradar.data.Spc
 import com.l0gic0l.materialradar.map.BaseMap
 import com.l0gic0l.materialradar.map.LocalMapHost
 import com.l0gic0l.materialradar.map.WindLayer
@@ -107,6 +109,7 @@ import com.l0gic0l.materialradar.ui.rememberNow
 import com.l0gic0l.materialradar.ui.theme.LocalPrefs
 import com.l0gic0l.materialradar.ui.theme.LocalUnits
 import com.l0gic0l.materialradar.ui.theme.corner
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -305,6 +308,12 @@ private fun Chips(c: Controls) {
     val close: @Composable () -> Unit = { IconButton(model::live) { Icon(Icons.Rounded.Close, "Back to now, all radars") } }
     if (mode is Mode.Site) model.site?.let { MapChip("${it.id} ${it.name}", Icons.Rounded.SettingsInputAntenna, strong = true, note = if (mode.velocity) "Wind along the beam" else "One station", onClick = { c.toggle(Panel.STATIONS) }, trailing = close) }
     if (mode is Mode.Past) MapChip(model.storm?.title ?: "From the archive", Icons.Rounded.History, strong = true, note = PAST.format(mode.from.atZone(c.app.zone)), onClick = { c.toggle(Panel.PAST) }, trailing = close)
+    val radar = LocalPrefs.current.radar
+    // Another day's risk is easily taken for today's, so the map says which one it is.
+    if (Overlay.OUTLOOK in radar.overlays && radar.outlookDay > 1 && mode !is Mode.Past) MapChip(
+        "Storm outlook", Icons.Rounded.Assessment, strong = true, note = outlookDays(LocalDate.now(c.app.zone))[(radar.outlookDay - 1).coerceIn(0, Spc.DAYS - 1)], onClick = { c.toggle(Panel.LAYERS) },
+        trailing = { IconButton({ c.app.radarPrefs { copy(outlookDay = 1) } }) { Icon(Icons.Rounded.Close, "Back to today's outlook") } },
+    )
     c.state.problem?.let { MapChip(it.label, Icons.Rounded.CloudOff, onClick = {}) }
     if (c.overlays.failed.isNotEmpty() && c.state.problem == null) MapChip(c.overlays.failed.joinToString { it.label }, Icons.Rounded.CloudOff, note = "Not available right now", onClick = { c.toggle(Panel.LAYERS) })
     if (c.state.loading && c.state.loaded.isEmpty()) LoadingIndicator(Modifier.size(44.dp))

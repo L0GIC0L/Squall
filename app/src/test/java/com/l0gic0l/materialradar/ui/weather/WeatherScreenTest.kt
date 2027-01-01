@@ -275,6 +275,7 @@ class WeatherScreenTest {
         compose.waitForIdle()
         assertEquals(listOf(home), opened)
         assertTrue(Overlay.OUTLOOK in app.weather.state.value.prefs.radar.overlays)
+        assertEquals("the day the card is about", 2, app.weather.state.value.prefs.radar.outlookDay)
     }
 
     @Test fun theStormRiskByDay() {

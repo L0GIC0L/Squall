@@ -37,9 +37,9 @@ internal fun stormDayName(date: LocalDate, today: LocalDate): String = when {
     date < today -> "Tonight"; date == today -> "Today"; date == today.plusDays(1) -> "Tomorrow"; else -> date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.US)
 }
 
-/** How likely severe storms are here on the next [days], the worst of them first of all. */
+/** How likely severe storms are here on the next [days], the worst of them first of all. [onMap] shows that day on the map, unless it is [shown] there already. */
 @Composable
-internal fun StormsCard(days: List<StormDay>, zone: ZoneId, now: Instant, modifier: Modifier = Modifier, onMap: (() -> Unit)?) {
+internal fun StormsCard(days: List<StormDay>, zone: ZoneId, now: Instant, modifier: Modifier = Modifier, shown: Int? = null, onMap: (Int) -> Unit) {
     val worst = days.filter { it.risk != null }.maxByOrNull { it.risk!!.step } ?: return
     val risk = worst.risk!!
     val today = now.atZone(zone).toLocalDate()
@@ -63,7 +63,7 @@ internal fun StormsCard(days: List<StormDay>, zone: ZoneId, now: Instant, modifi
                 Text(if (it == null || it == StormRisk.THUNDER) "None" else it.label.removeSuffix(" risk"), style = type.titleSmall, color = if (it == null || it.step == 0) scheme.onSurface else it.grade.color(dark))
             }
         }
-        // The map shows the outlook of the first day only.
-        if (onMap != null && days.first().risk != null) FilledTonalButton(onMap, Modifier.padding(top = 12.dp).fillMaxWidth()) { Text("Show on the map") }
+        val day = days.indexOf(worst) + 1
+        if (shown != day) FilledTonalButton({ onMap(day) }, Modifier.padding(top = 12.dp).fillMaxWidth()) { Text("Show on the map") }
     }
 }

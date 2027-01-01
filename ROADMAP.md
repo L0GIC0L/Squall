@@ -7,13 +7,13 @@ Work goes from the top down, in small releases. The order changes when using the
 
 ## Done
 
+- **1.5.0** The storm outlook for tomorrow and the day after on the map.
 - **1.4.0** A notification for the storm risk of today and tomorrow, and a word about it in the daily briefing.
 - **1.3.0** The storm risk of the next three days on the weather page.
 - **1.2.1** The new name.
 
 ## Next
 
-- **The outlook for tomorrow and the day after on the map**, next to today's.
 - **How unusual is this?** Today's high and low against what is normal for the date, on the page and in the chart of the
   next days.
 - **Snow and ice.** How much is expected and when, as a card that is there only in winter weather.

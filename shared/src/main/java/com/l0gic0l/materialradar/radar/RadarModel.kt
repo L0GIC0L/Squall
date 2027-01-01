@@ -108,7 +108,7 @@ class RadarModel(
         overlays(new)
     }
 
-    private fun overlays(s: Setup) = feed.configure(s.prefs.overlays - setOf(Overlay.ALERTS, Overlay.LIGHTNING), s.units, s.zone, weather.state.value.current?.let { it.name to it.at })
+    private fun overlays(s: Setup) = feed.configure(s.prefs.overlays - setOf(Overlay.ALERTS, Overlay.LIGHTNING), s.units, s.zone, weather.state.value.current?.let { it.name to it.at }, s.prefs.outlookDay)
 
     /** Whether the page can be seen. */
     fun show(visible: Boolean) {

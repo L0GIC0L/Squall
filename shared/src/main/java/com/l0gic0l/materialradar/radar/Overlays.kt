@@ -15,6 +15,7 @@ import com.l0gic0l.materialradar.data.StormDay
 import com.l0gic0l.materialradar.data.StormRisk
 import com.l0gic0l.materialradar.data.Web
 import java.time.Instant
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -47,6 +48,7 @@ data class Wording(val units: Units, val zone: ZoneId, val now: Instant) {
     /** The time alone if it is within a day, else the date. */
     fun until(t: Instant): String = "Until " + if (t.epochSecond - now.epochSecond < 20 * 3600) time(t) else DAY.format(t.atZone(zone))
 
+    fun weekday(d: LocalDate): String = DAY.format(d)
     fun day(t: Instant): String = DATE.format(t.atZone(zone))
 
     /** Heights and depths are said the way pilots and maps do where miles are used. */
@@ -101,11 +103,11 @@ object Overlays {
 
     /**
      * The marks of one overlay. [past] is the time looked back at, for which only some have anything. [said] is what came the last
-     * times with things that only go along with an overlay: while their services are silent, it holds for an hour.
+     * times with things that only go along with an overlay: while their services are silent, it holds for an hour. [day] is the one the storm outlook is for, from 1.
      */
     suspend fun load(
         web: Web, overlay: Overlay, view: Viewport, words: Wording, past: Instant?, home: Pair<String, LatLon>?,
-        said: MutableMap<String, Pair<Instant, String>> = ConcurrentHashMap(),
+        said: MutableMap<String, Pair<Instant, String>> = ConcurrentHashMap(), day: Int = 1,
     ): Loaded = coroutineScope {
         // Reports still come in for a day or two. After that nothing changes any more.
         val age = if (past != null && past < words.now.minusSeconds(2 * 86_400)) RadarSource.KEEP else period(overlay).toInt() - 5
@@ -133,7 +135,7 @@ object Overlays {
             Overlay.SITES -> Sites.all.map { Mark(Shape.POINT, listOf(listOf(it.at)), 0xFF4FC3F7.toInt(), it.name, "Radar station ${it.id}", label = it.id, icon = Sign.RADAR) }
             else -> if (past != null) emptyList() else when (overlay) {
                 Overlay.CELLS -> cells(ask("$IEM/geojson/nexrad_attr.geojson")).filter { words.now.epochSecond - it.time < 1800 && it.dbz >= 40 }.flatMap { storm(it, home, words) }
-                Overlay.OUTLOOK -> outlook(ask(Spc.url(1)), words)
+                Overlay.OUTLOOK -> outlook(ask(Spc.url(day)), words, day)
                 Overlay.FRONTS -> fronts(ask("https://www.wpc.ncep.noaa.gov/discussions/codsus_hr"), words)
                 Overlay.QUAKES -> quakes(ask("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson"), words)
                 Overlay.FIRES -> fires(ask("$FIRES/query?where=IncidentTypeCategory%3D%27WF%27&outFields=IncidentName,IncidentSize,PercentContained,POOState,IncidentTypeCategory,FireDiscoveryDateTime&f=geojson"), words)
@@ -264,10 +266,10 @@ object Overlays {
         Mark(Shape.POINT, listOf(listOf(f.point() ?: return@mapNotNull null)), SIGN_COLORS.getValue(sign).toInt(), listOfNotNull(kind?.name ?: sentence(type), size).joinToString(", "), says.joinToString("\n"), icon = sign, rank = 40 - sign.ordinal)
     }
 
-    fun outlook(text: String, words: Wording): List<Mark> = features(text).flatMap { f ->
+    fun outlook(text: String, words: Wording, day: Int = 1): List<Mark> = features(text).flatMap { f ->
         val risk = StormRisk.of(f.word("LABEL")) ?: return@flatMap emptyList()
         val color = f.word("fill").removePrefix("#").toIntOrNull(16)?.or(0xFF shl 24) ?: return@flatMap emptyList()
-        f.areas().map { Mark(Shape.AREA, it, color, risk.title, listOfNotNull(risk.says, f.time("EXPIRE_ISO")?.let(words::until)).joinToString("\n"), fill = 0.22f, rank = risk.step) }
+        f.areas().map { Mark(Shape.AREA, it, color, risk.title, listOfNotNull(risk.says, f.time("EXPIRE_ISO")?.let { if (day == 1) words.until(it) else "For " + words.weekday(StormDay(it.epochSecond).date(words.zone)) }).joinToString("\n"), fill = 0.22f, rank = risk.step) }
     }.sortedBy { it.rank }
 
     /** What an outlook says about the place [at]; null when it does not even say which day it is for. */

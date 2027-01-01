@@ -13,8 +13,8 @@ android {
         // Wear OS 3; older watches cannot be updated to it.
         minSdk = 30
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.4.0"
+        versionCode = 7
+        versionName = "1.5.0"
         // Most watches run 32-bit apps, the newest 64-bit ones, and the emulator x86_64; the one with Wear OS 3 needs -Px86.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", if (providers.gradleProperty("x86").isPresent) "x86" else "x86_64") }
     }

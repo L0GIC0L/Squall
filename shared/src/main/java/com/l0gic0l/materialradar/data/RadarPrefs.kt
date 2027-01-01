@@ -25,7 +25,7 @@ enum class Overlay(val label: String, val note: String) {
     WIND("Wind", "Moving air, as particles"),
     STATIONS("Temperatures", "Measured at airports"),
     REPORTS("Storm reports", "Hail, wind, snow of the last day"),
-    OUTLOOK("Storm outlook", "Severe weather risk for today"),
+    OUTLOOK("Storm outlook", "Severe weather risk by area"),
     FRONTS("Fronts", "Fronts, highs and lows"),
     TROPICAL("Hurricanes", "Tracks and forecast cones"),
     QUAKES("Earthquakes", "The last day, from magnitude 2.5"),
@@ -67,6 +67,8 @@ data class RadarPrefs(
     val autoPlay: Boolean = true,
     val satellite: SatelliteKind = SatelliteKind.OFF,
     val overlays: Set<Overlay> = setOf(Overlay.WARNINGS),
+    /** The day of the storm outlook: 1 for today, up to [Spc.DAYS]. */
+    val outlookDay: Int = 1,
     val legend: Boolean = true,
     val rotate: Boolean = false,
 )
