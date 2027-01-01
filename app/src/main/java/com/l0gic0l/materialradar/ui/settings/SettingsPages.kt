@@ -63,6 +63,7 @@ import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Timelapse
+import androidx.compose.material.icons.rounded.Thunderstorm
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Umbrella
 import androidx.compose.material.icons.rounded.Vibration
@@ -353,6 +354,7 @@ internal fun settingsPages(p: UiPrefs, act: SettingsActions, units: Units, versi
                         change = { set -> if (p.set().alertLevel == AlertLevel.OFF) act.change(set) else act.notify { act.change(set) } },
                     ) { copy(alertLevel = it) }
                     switch("Rain soon", "When rain or snow is about to reach your first place", Icons.Rounded.Umbrella, p.rainSoon, change = { set -> if (p.rainSoon) act.change(set) else act.notify { act.change(set) } }) { copy(rainSoon = it) }
+                    switch("Storm risk", "When severe storms are possible today or tomorrow. Only for the contiguous United States", Icons.Rounded.Thunderstorm, p.stormRisk, change = { set -> if (p.stormRisk) act.change(set) else act.notify { act.change(set) } }) { copy(stormRisk = it) }
                     switch("Daily briefing", "The day in two sentences; in the evening, the next one", Icons.Rounded.WbTwilight, p.briefing, change = { set -> if (p.briefing) act.change(set) else act.notify { act.change(set) } }) { copy(briefing = it) }
                     time(TimeOf.BRIEFING, Icons.Rounded.Schedule, p.briefingAt, units, p.briefing)
                     action("Send a sample", "To see and hear what they are like", Icons.Rounded.Notifications) { act.notify(act.sample) }

@@ -8,6 +8,9 @@ import com.l0gic0l.materialradar.data.Forecast
 import com.l0gic0l.materialradar.data.Place
 import com.l0gic0l.materialradar.data.Report
 import com.l0gic0l.materialradar.data.Severity
+import com.l0gic0l.materialradar.data.Spc
+import com.l0gic0l.materialradar.data.StormDay
+import com.l0gic0l.materialradar.data.StormRisk
 import com.l0gic0l.materialradar.data.UiPrefs
 import com.l0gic0l.materialradar.data.Words
 import com.l0gic0l.materialradar.ui.weather.AlertWords
@@ -19,6 +22,7 @@ enum class Channel(val label: String, val about: String) {
     EXTREME("Extreme warnings", "Danger to life, such as a tornado close by"),
     WARNING("Weather warnings", "All other warnings of the Weather Service"),
     RAIN("Rain soon", "When rain or snow is about to reach your first place"),
+    STORMS("Storm risk", "When severe storms are possible today or tomorrow at your first place"),
     BRIEFING("Daily briefing", "The weather of the day in two sentences"),
 }
 
@@ -51,6 +55,8 @@ data class Sent(
     val warnings: Map<String, Told> = emptyMap(),
     /** When the rain that was told last was to start. */
     val rain: Long = 0,
+    /** The highest risk that was told, by the end of the day it is about. */
+    val storms: Map<Long, StormRisk> = emptyMap(),
     /** The date of the last briefing. */
     val briefing: String = "",
 )
@@ -66,6 +72,9 @@ object Notices {
     private const val RAIN_AHEAD = HOUR
     private const val RAIN_APART = 2 * HOUR
 
+    /** An outlook older than this says nothing any more. */
+    private const val OUTLOOK_AGE = 6 * HOUR
+
     /** Minutes after which a briefing that could not be sent in time is left out. */
     private const val LATE = 4 * 60
 
@@ -80,12 +89,14 @@ object Notices {
         val first = state.pages.firstOrNull()
         val f = first?.let { reports[it.id]?.forecast }?.takeIf { now.toEpochSecond() - it.fetchedAt < 2 * HOUR }
         val rain = if (f != null && prefs.rainSoon && !quiet) rain(first, f, sent, now, units) else null
+        val outlook = first?.let { reports[it.id] }?.takeIf { now.toEpochSecond() - it.stormsAt < OUTLOOK_AGE }?.storms.orEmpty()
+        val storms = if (first != null && prefs.stormRisk && !quiet) storms(first, outlook, sent, now.withZoneSameInstant(f?.zoneId ?: now.zone)) else null
         val today = now.toLocalDate().toString()
         val late = now.hour * 60 + now.minute - prefs.briefingAt
-        val briefing = if (f != null && prefs.briefing && sent.briefing != today && late in 0 until LATE) briefing(first, f, reports[first.id]?.alerts.orEmpty(), now, units, quiet) else null
+        val briefing = if (f != null && prefs.briefing && sent.briefing != today && late in 0 until LATE) briefing(first, f, reports[first.id]?.alerts.orEmpty(), now, units, quiet, outlook) else null
         return Due(
-            warnings.notices + listOfNotNull(rain?.first, briefing), warnings.over,
-            warnings.sent.copy(rain = rain?.second ?: sent.rain, briefing = if (briefing != null) today else sent.briefing),
+            warnings.notices + listOfNotNull(rain?.first) + storms?.notices.orEmpty() + listOfNotNull(briefing), warnings.over + storms?.over.orEmpty(),
+            warnings.sent.copy(rain = rain?.second ?: sent.rain, storms = storms?.sent?.storms ?: sent.storms, briefing = if (briefing != null) today else sent.briefing),
         )
     }
 
@@ -132,11 +143,29 @@ object Notices {
         return Notice(Channel.RAIN, "rain", rain.title, place.name, place = place.id, until = start + HOUR / 4, code = if (rain.snow) 73 else 63) to start
     }
 
+    /** Severe storms today or tomorrow: told once, and again only if the risk grows. */
+    private fun storms(place: Place, outlook: List<StormDay>, sent: Sent, now: ZonedDateTime): Due {
+        val today = now.toLocalDate()
+        val told = sent.storms.filterKeys { it > now.toEpochSecond() }.toMutableMap()
+        val near = Spc.ahead(outlook, now.toInstant()).filter { it.date(now.zone) in today..today.plusDays(1) }
+        val notices = near.mapNotNull { day ->
+            val risk = day.risk?.takeIf { it >= StormRisk.SLIGHT && it > (told[day.until] ?: StormRisk.THUNDER) } ?: return@mapNotNull null
+            told[day.until] = risk
+            Notice(
+                Channel.STORMS, "storms ${day.until}", "${risk.ofStorms} ${if (day.date(now.zone) == today) "today" else "tomorrow"}", "${place.name}: ${risk.says.replaceFirstChar { it.lowercase() }}",
+                "${place.name}: ${risk.says.replaceFirstChar { it.lowercase() }}. That is step ${risk.step} of 5 of the Storm Prediction Center.", place.id, until = day.until, code = 95,
+            )
+        }
+        return Due(notices, near.filter { it.until in told && (it.risk ?: StormRisk.THUNDER) < StormRisk.SLIGHT }.map { "storms ${it.until}" }.toSet(), sent.copy(storms = told))
+    }
+
     /** The day in a few words. */
-    fun briefing(place: Place, f: Forecast, alerts: List<Alert>, now: ZonedDateTime, units: Units, quiet: Boolean = false): Notice? {
+    fun briefing(place: Place, f: Forecast, alerts: List<Alert>, now: ZonedDateTime, units: Units, quiet: Boolean = false, storms: List<StormDay> = emptyList()): Notice? {
         val ahead = if (now.hour >= EVENING) 1 else 0
         val day = f.daysFrom(now.toInstant(), 2).getOrNull(ahead) ?: return null
-        val text = Words.day(f, day, units)
+        val date = now.withZoneSameInstant(f.zoneId).toLocalDate().plusDays(ahead.toLong())
+        val risk = Spc.ahead(storms, now.toInstant()).firstOrNull { it.date(f.zoneId) == date }?.risk?.takeIf { it.step > 0 }
+        val text = Words.day(f, day, units) + risk?.let { " ${it.ofStorms}." }.orEmpty()
         val warnings = alerts.filter { it.activeAt(now.toInstant()) }.map { "${it.event}, ${span(it, f, now, units)}" }
         return Notice(
             Channel.BRIEFING, "briefing", "${place.name} ${if (ahead == 1) "tomorrow" else "today"}: ${units.temp(day.high)} / ${units.temp(day.low)}", text,

@@ -287,7 +287,7 @@ private fun SettingsFrame(app: PhoneModel, messages: SnackbarHostState, content:
         pick = { picking = it }, notify = notify, follow = follow,
         browse = { url -> runCatching { browser.openUri(url) }.onFailure { app.say("No app can open $url") } },
         sample = {
-            val notice = state.pages.firstOrNull()?.let { p -> reports[p.id]?.let { r -> r.forecast?.let { f -> Notices.briefing(p, f, r.alerts, now.atZone(f.zoneId), units) } } }
+            val notice = state.pages.firstOrNull()?.let { p -> reports[p.id]?.let { r -> r.forecast?.let { f -> Notices.briefing(p, f, r.alerts, now.atZone(f.zoneId), units, storms = r.storms) } } }
             if (notice == null) app.say("There is no forecast to tell yet") else Notifier(context).show(notice, state.prefs, now)
         },
         sounds = { runCatching { context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
