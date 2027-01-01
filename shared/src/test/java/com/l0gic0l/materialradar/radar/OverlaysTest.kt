@@ -121,6 +121,11 @@ class OverlaysTest {
         assertTrue("the worse risk is on top", m.map { it.rank } == m.map { it.rank }.sorted())
     }
 
+    @Test fun theOutlookOfAnotherDaySaysWhich() {
+        val m = Overlays.outlook(Fixtures.outlook("ENH", "2026-12-25"), us, day = 2).single()
+        assertEquals("Numerous severe storms possible\nFor Thursday, December 24", m.text)
+    }
+
     @Test fun whatTheOutlookSaysAboutAPlace() {
         val text = read("outlook.json")
         val until = Instant.parse("2026-12-23T12:00:00Z").epochSecond

@@ -1,0 +1,1 @@
+The storm outlook on the map now goes three days ahead. Choose today, tomorrow or the day after under Storm outlook in Layers. "Show on the map" on the storm risk card opens the day with the highest risk, and the map says which day it shows.

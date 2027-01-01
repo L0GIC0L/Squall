@@ -1,5 +1,6 @@
 package com.l0gic0l.materialradar.ui.radar
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
@@ -45,11 +46,15 @@ import androidx.compose.ui.unit.dp
 import com.l0gic0l.materialradar.data.MapStyle
 import com.l0gic0l.materialradar.data.Overlay
 import com.l0gic0l.materialradar.data.RadarColors
+import com.l0gic0l.materialradar.data.Spc
 import com.l0gic0l.materialradar.map.MapColors
 import com.l0gic0l.materialradar.radar.Kind
 import com.l0gic0l.materialradar.radar.RadarPalette
+import com.l0gic0l.materialradar.ui.expressive.ConnectedChoice
 import com.l0gic0l.materialradar.ui.expressive.Fitting
 import com.l0gic0l.materialradar.ui.theme.LocalCorners
+import com.l0gic0l.materialradar.ui.weather.stormDayName
+import java.time.LocalDate
 import kotlin.math.roundToInt
 
 /*
@@ -119,14 +124,22 @@ internal fun PaletteChoice(selected: RadarColors, modifier: Modifier = Modifier,
     }
 }
 
-/** What can be drawn over the map, two side by side, with what each is. */
+/** The days of the storm outlook: today, tomorrow and the one after by its name. */
+internal fun outlookDays(today: LocalDate): List<String> = (0 until Spc.DAYS).map { stormDayName(today.plusDays(it.toLong()), today) }
+
+/** What can be drawn over the map, two side by side, with what each is. Under the storm outlook is a choice of its [day]. */
 @Composable
-internal fun OverlayChoice(selected: Set<Overlay>, modifier: Modifier = Modifier, onChange: (Set<Overlay>) -> Unit) {
+internal fun OverlayChoice(selected: Set<Overlay>, day: Int, modifier: Modifier = Modifier, onDay: (Int) -> Unit, onChange: (Set<Overlay>) -> Unit) {
     val rows = Overlay.entries.chunked(2)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (row in rows) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (o in row) Switchable(o.label, o.note, o.symbol, o in selected, Modifier.weight(1f)) { on -> onChange(if (on) selected + o else selected - o) }
-            if (row.size == 1) Box(Modifier.weight(1f))
+        for (row in rows) Column {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (o in row) Switchable(o.label, o.note, o.symbol, o in selected, Modifier.weight(1f)) { on -> onChange(if (on) selected + o else selected - o) }
+                if (row.size == 1) Box(Modifier.weight(1f))
+            }
+            if (Overlay.OUTLOOK in row) AnimatedVisibility(Overlay.OUTLOOK in selected) {
+                ConnectedChoice(outlookDays(LocalDate.now()), day - 1, Modifier.padding(top = 6.dp).semantics { contentDescription = "Day of the storm outlook" }) { onDay(it + 1) }
+            }
         }
     }
 }

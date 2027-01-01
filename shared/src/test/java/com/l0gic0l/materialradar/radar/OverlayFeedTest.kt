@@ -36,7 +36,7 @@ class OverlayFeedTest {
             if (offline || down.any { it in url }) throw IOException()
             // A warning of the past says for which moment it was asked.
             "sbw.geojson?ts=".let { if (it in url) return warning(url.substringAfter(it)).encodeToByteArray() }
-            val file = when { "CurrentStorms" in url -> "storms.json"; "sbw" in url -> "warnings.json"; "spcwatch" in url -> "watches.json"; "nexrad_attr" in url -> "cells.json"; "metar" in url -> "metar.json"; "erddap" in url -> "wind.json"; "2.5_day" in url -> "quakes.json"; "lsr" in url -> "reports.json"; else -> throw IOException() }
+            val file = when { "CurrentStorms" in url -> "storms.json"; "sbw" in url -> "warnings.json"; "spcwatch" in url -> "watches.json"; "nexrad_attr" in url -> "cells.json"; "metar" in url -> "metar.json"; "erddap" in url -> "wind.json"; "2.5_day" in url -> "quakes.json"; "lsr" in url -> "reports.json"; "otlk_cat" in url -> "outlook.json"; else -> throw IOException() }
             return OverlayFeedTest::class.java.getResource("/overlays/$file")!!.readBytes()
         }
     }
@@ -68,6 +68,24 @@ class OverlayFeedTest {
         feed.configure(setOf(Overlay.QUAKES), units, ZoneId.of("UTC"), null)
         wait(1)
         assertEquals(setOf(Overlay.QUAKES), feed.state.value.marks.keys)
+        assertEquals("the rest is not asked again", 1, count("2.5_day"))
+    }
+
+    @Test fun theOutlookIsOfTheChosenDay() = runTest {
+        val feed = feed(Overlay.OUTLOOK, Overlay.QUAKES)
+        fun day(n: Int) = feed.configure(setOf(Overlay.OUTLOOK, Overlay.QUAKES), units, ZoneId.of("UTC"), null, n)
+        wait(1)
+        assertEquals(1, count("day1otlk"))
+        day(2)
+        assertNull("today's risk does not pass for tomorrow's", feed.state.value.marks[Overlay.OUTLOOK])
+        wait(1)
+        assertEquals(1, count("day2otlk"))
+        assertTrue(feed.state.value.marks.getValue(Overlay.OUTLOOK).isNotEmpty())
+        down += "day3otlk"
+        day(3)
+        wait(1)
+        assertNull(feed.state.value.marks[Overlay.OUTLOOK])
+        assertEquals(setOf(Overlay.OUTLOOK), feed.state.value.failed)
         assertEquals("the rest is not asked again", 1, count("2.5_day"))
     }
 

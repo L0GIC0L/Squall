@@ -46,7 +46,7 @@ It used to be called Material Radar.
 | **Movement** | The storms glide instead of jumping: from one picture to the next the app works out where every part of them is going, and draws what lies in between, 30 times a second. Stopped, it always shows a real picture. |
 | **One station** | Every NEXRAD station up close, with the wind inside the storm. |
 | **Past storms** | Two hours of radar from any day since November 2010, with the warnings of the time, and a list of storms to remember. |
-| **On the map** | Warnings and watches, all alerts, storm tracks with arrival times, lightning, wind as moving particles, storm reports, the severe weather outlook, fronts, hurricanes, wildfires, earthquakes, airport temperatures, areas for pilots, radar stations, day and night. |
+| **On the map** | Warnings and watches, all alerts, storm tracks with arrival times, lightning, wind as moving particles, storm reports, the severe weather outlook for three days, fronts, hurricanes, wildfires, earthquakes, airport temperatures, areas for pilots, radar stations, day and night. |
 | **Looks** | Five map styles, satellite pictures of the clouds, six color scales (one of them safe for color blindness). |
 | **Tap** | Anywhere on the map for the echo, the forecast and everything in force there. |
 

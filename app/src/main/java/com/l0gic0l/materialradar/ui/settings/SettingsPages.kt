@@ -307,7 +307,7 @@ internal fun settingsPages(p: UiPrefs, act: SettingsActions, units: Units, versi
                 },
                 group("On the map") {
                     row("Overlays", Overlay.entries.joinToString(" ") { "${it.label} ${it.note}" }) {
-                        Column { RowFrame("Overlays", "Drawn over the radar", Icons.Rounded.Layers); OverlayChoice(r.overlays, Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp)) { radar { copy(overlays = it) } } }
+                        Column { RowFrame("Overlays", "Drawn over the radar", Icons.Rounded.Layers); OverlayChoice(r.overlays, r.outlookDay, Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp), onDay = { radar { copy(outlookDay = it) } }) { radar { copy(overlays = it) } } }
                     }
                 },
             ),

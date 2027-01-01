@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.l0gic0l.materialradar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.4.0"
+        versionCode = 7
+        versionName = "1.5.0"
         // The map brings 11 MB of machine code for each kind of processor; 32-bit x86 is in no phone.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }

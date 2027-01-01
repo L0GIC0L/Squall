@@ -148,7 +148,7 @@ internal fun LayersContent(prefs: RadarPrefs, onChange: (RadarPrefs.() -> RadarP
     TabPages(tab) { page ->
         Column {
             when (page) {
-                0 -> OverlayChoice(prefs.overlays) { onChange { copy(overlays = it) } }
+                0 -> OverlayChoice(prefs.overlays, prefs.outlookDay, onDay = { onChange { copy(outlookDay = it) } }) { onChange { copy(overlays = it) } }
                 1 -> RadarChoices(prefs, onChange)
                 2 -> {
                     MapStyleChoice(prefs.map) { onChange { copy(map = it) } }

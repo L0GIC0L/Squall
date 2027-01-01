@@ -40,8 +40,8 @@ class OverlayFeed(
     private val _state = MutableStateFlow(OverlayState())
     val state: StateFlow<OverlayState> = _state.asStateFlow()
 
-    /** What an overlay was loaded for: if any of it changes, it is loaded again. [past] is the beginning of the hours looked back at. */
-    private data class For(val units: Units, val zone: ZoneId, val home: Pair<String, LatLon>?, val past: Instant?, val area: MapWindow?)
+    /** What an overlay was loaded for: if any of it changes, it is loaded again. [past] is the beginning of the hours looked back at, [day] the one of the storm outlook. */
+    private data class For(val units: Units, val zone: ZoneId, val home: Pair<String, LatLon>?, val past: Instant?, val area: MapWindow?, val day: Int)
     private class Loading(val what: For, val job: Job)
 
     /** What an overlay was loaded for, when it is due again, and how many seconds that takes if something was missing. */
@@ -51,6 +51,7 @@ class OverlayFeed(
     private var units = Units.forLocale(Locale.US, false)
     private var zone: ZoneId = ZoneId.of("UTC")
     private var home: Pair<String, LatLon>? = null
+    private var day = 1
     private var past: Instant? = null
     private var moment: Instant? = null
     private var view: Viewport? = null
@@ -66,7 +67,10 @@ class OverlayFeed(
     /** The warnings of the past, by the quarter of an hour from which they are shown. */
     private val quarters = TreeMap<Instant, List<Mark>>()
 
-    fun configure(overlays: Set<Overlay>, units: Units, zone: ZoneId, home: Pair<String, LatLon>?) {
+    fun configure(overlays: Set<Overlay>, units: Units, zone: ZoneId, home: Pair<String, LatLon>?, day: Int = 1) {
+        // The risk of one day must not stand on the map as that of another while it loads, or if it does not come.
+        if (day != this.day) _state.update { it.copy(marks = it.marks - Overlay.OUTLOOK) }
+        this.day = day
         this.overlays = overlays
         this.units = units
         this.zone = zone
@@ -113,7 +117,7 @@ class OverlayFeed(
         if (ticker == null) return
         for (o in overlays) {
             val area = if (Overlays.local(o)) areas[o]?.takeIf { it.covers(view) && it.zoom == MapWindow.around(view, 0..22, 256).zoom } ?: MapWindow.around(view, 0..22, 256).also { areas[o] = it } else null
-            val what = For(units, zone, home.takeIf { o == Overlay.CELLS }, past, area)
+            val what = For(units, zone, home.takeIf { o == Overlay.CELLS }, past, area, if (o == Overlay.OUTLOOK) day else 1)
             val last = done[o]
             if (last?.what == what && clock() < last.due || running[o]?.what == what) continue
             running[o]?.job?.cancel()
@@ -125,7 +129,7 @@ class OverlayFeed(
         val now = Instant.ofEpochSecond(clock())
         var whole = true
         suspend fun marks(past: Instant?): List<Mark> {
-            val loaded = withContext(compute) { Overlays.load(web, o, view, Wording(what.units, what.zone, now), past, what.home, said) }
+            val loaded = withContext(compute) { Overlays.load(web, o, view, Wording(what.units, what.zone, now), past, what.home, said, what.day) }
             whole = whole && loaded.whole
             return loaded.marks
         }

@@ -148,6 +148,27 @@ class RadarPaneTest {
         shot("phone_light")
     }
 
+    @Test fun theOutlookOfTomorrow() {
+        storm.outlooks += mapOf(1 to Fixtures.outlook("MRGL", "2026-12-23"), 2 to Fixtures.outlook("ENH", "2026-12-24"))
+        open(UiPrefs(theme = ThemeMode.DARK, dynamicColor = false, radar = still.copy(overlays = setOf(Overlay.OUTLOOK))))
+        compose.onNodeWithText("Storm outlook").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Layers").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Tomorrow").performScrollTo()
+        shot("outlook_days")
+        compose.onNodeWithText("Tomorrow").performClick()
+        assertEquals(2, app.weather.state.value.prefs.radar.outlookDay)
+        compose.onNodeWithContentDescription("Close").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Storm outlook").assertExists()
+        compose.until { app.radar.feed.state.value.marks[Overlay.OUTLOOK].orEmpty().any { "Enhanced" in it.title } }
+        shot("outlook_tomorrow")
+        compose.onNodeWithContentDescription("Back to today's outlook").performClick()
+        compose.waitForIdle()
+        assertEquals(1, app.weather.state.value.prefs.radar.outlookDay)
+        compose.onNodeWithText("Storm outlook").assertDoesNotExist()
+    }
+
     @Test fun layers() {
         open()
         compose.onNodeWithContentDescription("Layers").performClick()

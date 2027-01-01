@@ -250,8 +250,9 @@ private fun Card(
         CardId.RAIN -> RainCard(f, now, modifier)
         CardId.STORMS -> StormsCard(
             storms, f.zoneId, now, modifier,
-            // Beside a map that has the outlook on it already, there is nothing left to open.
-            onMap = if (beside && Overlay.OUTLOOK in prefs.radar.overlays) null else ({ app.prefs { copy(radar = radar.copy(overlays = radar.overlays + Overlay.OUTLOOK)) }; onRadar() }),
+            // Beside a map that has this outlook on it already, there is nothing left to open.
+            shown = prefs.radar.outlookDay.takeIf { beside && Overlay.OUTLOOK in prefs.radar.overlays },
+            onMap = { day -> app.prefs { copy(radar = radar.copy(overlays = radar.overlays + Overlay.OUTLOOK, outlookDay = day)) }; onRadar() },
         )
         CardId.HOURLY -> HourlyCard(f, now, prefs.hours, prefs.metric, { m -> app.prefs { copy(metric = m) } }, modifier)
         CardId.DAILY -> DailyCard(f, now, prefs.days, modifier)
